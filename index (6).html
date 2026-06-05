@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>毒だしダッシュボード 🌙｜感情の吐き出しワーク</title>
+<style>
+  :root{
+    /* 🎀 ゴールド×ピンクのお姫様テーマ */
+    --gold:#c98a2e; --gold-soft:#b9791f; --gold-bright:#f6cf73;
+    --pink:#ff5ea3; --pink-deep:#e23b86; --pink-soft:#ffd7ea;
+    --card:rgba(255,255,255,.72); --card-border:rgba(255,170,205,.55);
+    --text:#6a2f52; --muted:#a86f90;
+    --accent:#d569b8; --done:#ff8fc0; --danger:#ff5e8a;
+    --shadow:0 12px 36px rgba(226,59,134,.18);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,"Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+    color:var(--text); line-height:1.85; min-height:100vh;
+    background:
+      radial-gradient(1100px 560px at 82% -8%, rgba(246,207,115,.45), transparent 60%),
+      radial-gradient(900px 520px at 8% 108%, rgba(255,140,192,.40), transparent 60%),
+      radial-gradient(700px 500px at 50% 50%, rgba(255,255,255,.35), transparent 70%),
+      linear-gradient(160deg, #ffe6f3 0%, #ffd6ea 45%, #fff2dc 100%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:820px;margin:0 auto;padding:24px 18px 80px}
+  header.top{text-align:center;padding:18px 0 6px}
+  header.top h1{
+    font-size:1.8rem;margin:.2em 0;letter-spacing:.04em;font-weight:800;
+    background:linear-gradient(90deg,var(--pink-deep),#d98a2e 55%,var(--pink));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .moon{font-size:1.5rem}
+  .sub{color:var(--muted);font-size:.92rem;margin-top:-4px}
+  .date{color:var(--pink-deep);font-weight:700;margin-top:8px;font-size:1.05rem}
+
+  .card{
+    background:var(--card);border:1px solid var(--card-border);
+    border-radius:22px;padding:20px 18px;margin:16px 0;
+    box-shadow:var(--shadow);backdrop-filter:blur(8px);
+  }
+  .card h2{font-size:1.12rem;margin:0 0 10px;display:flex;align-items:center;gap:8px;color:var(--pink-deep)}
+  .card h2 .em{font-size:1.2rem}
+
+  /* stats */
+  .stats{display:flex;gap:12px;flex-wrap:wrap}
+  .stat{flex:1 1 0;min-width:120px;text-align:center;
+    background:linear-gradient(160deg,rgba(255,255,255,.7),rgba(255,225,240,.6));
+    border:1px solid var(--card-border);border-radius:16px;padding:14px 8px}
+  .stat .n{font-size:1.85rem;font-weight:800;color:var(--gold);line-height:1.2}
+  .stat .l{font-size:.8rem;color:var(--muted)}
+
+  /* hitokoto */
+  .hitokoto{font-size:1.06rem;color:var(--text);text-align:center;font-weight:600}
+  .hitokoto small{display:block;color:var(--muted);font-weight:400;margin-top:6px;font-size:.82rem}
+
+  /* rules */
+  .rules{font-size:.92rem;color:#7a4763}
+  .rules b{color:var(--pink-deep)}
+  .rules ul{margin:8px 0 0;padding-left:1.1em}
+  .rules li{margin:4px 0}
+
+  /* target select */
+  .target-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+  .chip{
+    border:1px solid var(--card-border);background:rgba(255,255,255,.6);
+    color:var(--text);border-radius:999px;padding:7px 16px;cursor:pointer;font-size:.92rem;
+    transition:.15s; user-select:none;
+  }
+  .chip:hover{background:var(--pink-soft)}
+  .chip.on{background:linear-gradient(135deg,var(--pink),var(--gold-bright));color:#fff;border-color:var(--pink);font-weight:700;box-shadow:0 4px 12px rgba(226,59,134,.3)}
+  .target-name{
+    flex:1 1 140px;min-width:120px;background:rgba(255,255,255,.75);border:1px solid var(--card-border);
+    color:var(--text);border-radius:10px;padding:8px 12px;font-size:.95rem;font-family:inherit;
+  }
+  .kabau-note{font-size:.86rem;color:var(--accent);margin-top:4px}
+
+  /* steps */
+  .step{margin:18px 0}
+  .step:first-child{margin-top:6px}
+  .step .q{font-weight:700;font-size:1.02rem;margin-bottom:2px;display:flex;gap:8px;align-items:flex-start}
+  .step .q .badge{flex:0 0 auto;background:rgba(255,94,163,.16);border:1px solid rgba(255,94,163,.4);
+    color:var(--pink-deep);border-radius:8px;font-size:.74rem;padding:2px 8px;margin-top:3px;font-weight:700}
+  .step .hint{color:var(--muted);font-size:.84rem;margin:2px 0 8px}
+  textarea{
+    width:100%;background:rgba(255,255,255,.8);border:1px solid var(--card-border);color:var(--text);
+    border-radius:14px;padding:12px 14px;font-size:1rem;font-family:inherit;line-height:1.8;
+    resize:vertical;min-height:84px;transition:border .15s;
+  }
+  textarea.big{min-height:130px}
+  textarea:focus{outline:none;border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,94,163,.18)}
+  textarea::placeholder{color:#c79bb3}
+
+  .save-bar{position:sticky;bottom:0;z-index:5;display:flex;gap:10px;align-items:center;
+    padding:12px;margin-top:8px;border-radius:18px;
+    background:linear-gradient(180deg, rgba(255,230,243,.2), rgba(255,224,240,.94));
+    border:1px solid var(--card-border);
+    backdrop-filter:blur(8px);flex-wrap:wrap}
+  .btn{
+    border:none;border-radius:14px;padding:12px 20px;font-size:1rem;font-weight:700;cursor:pointer;
+    font-family:inherit;transition:.15s;
+  }
+  .btn-primary{background:linear-gradient(135deg,var(--pink),var(--gold-bright));color:#fff;flex:1 1 auto;min-width:160px;box-shadow:0 6px 16px rgba(226,59,134,.32)}
+  .btn-primary:hover{filter:brightness(1.05)}
+  .btn-ghost{background:rgba(255,255,255,.7);color:var(--pink-deep);border:1px solid var(--card-border)}
+  .btn-ghost:hover{background:var(--pink-soft)}
+  .saved-msg{color:var(--pink-deep);font-size:.9rem;min-height:1.2em;font-weight:600}
+
+  /* calendar */
+  .cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .cal-head button{background:rgba(255,255,255,.7);border:1px solid var(--card-border);color:var(--pink-deep);
+    border-radius:10px;padding:6px 12px;cursor:pointer;font-size:1rem}
+  .cal-title{font-weight:700;color:var(--gold)}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .cal-grid .dow{text-align:center;color:var(--muted);font-size:.78rem;padding:2px 0}
+  .cal-cell{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;border-radius:12px;
+    font-size:.86rem;position:relative;background:rgba(255,255,255,.45);color:var(--muted)}
+  .cal-cell.has{background:linear-gradient(160deg,rgba(255,143,192,.35),rgba(246,207,115,.3));color:var(--pink-deep);border:1px solid rgba(255,94,163,.45);font-weight:700}
+  .cal-cell.has::after{content:"👑";position:absolute;top:-3px;right:0px;font-size:.7rem}
+  .cal-cell.today{outline:2px solid var(--gold);color:var(--gold);font-weight:800}
+  .cal-cell.empty{background:transparent}
+
+  /* history */
+  .hist-item{display:flex;justify-content:space-between;align-items:center;gap:10px;
+    padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.55);
+    border:1px solid var(--card-border);margin:8px 0}
+  .hist-item .d{font-weight:700;color:var(--gold)}
+  .hist-item .p{color:var(--muted);font-size:.84rem;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hist-actions button{background:none;border:none;color:var(--accent);cursor:pointer;font-size:.86rem;padding:4px 6px}
+  .hist-actions button.del{color:var(--danger)}
+  .empty-hist{color:var(--muted);font-size:.9rem;text-align:center;padding:10px}
+
+  .tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  .tools .btn{flex:1 1 auto}
+
+  .privacy{font-size:.82rem;color:var(--muted);text-align:center;margin-top:18px;line-height:1.7}
+  .privacy b{color:var(--pink-deep)}
+
+  footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:26px}
+
+  @media print{
+    body{background:#fff;color:#222}
+    .no-print{display:none!important}
+    .card{box-shadow:none;border:1px solid #f0c4d8;background:#fff}
+    textarea{border:1px solid #e6b8cd;color:#222;background:#fff}
+    header.top h1{-webkit-text-fill-color:#e23b86;color:#e23b86}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="moon">👑✨💖✨👑</div>
+    <h1>毒だしダッシュボード</h1>
+    <div class="sub">感情を吐き出して、本音の本音に会いにいくワーク</div>
+    <div class="date" id="todayLabel"></div>
+  </header>
+
+  <!-- 連続記録 -->
+  <section class="card no-print">
+    <div class="stats">
+      <div class="stat"><div class="n" id="statStreak">0</div><div class="l">連続日数🔥</div></div>
+      <div class="stat"><div class="n" id="statMonth">0</div><div class="l">今月できた日</div></div>
+      <div class="stat"><div class="n" id="statTotal">0</div><div class="l">これまで合計</div></div>
+    </div>
+  </section>
+
+  <!-- 今日のひとこと -->
+  <section class="card">
+    <div class="hitokoto" id="hitokoto"></div>
+  </section>
+
+  <!-- 大事なルール -->
+  <section class="card rules no-print">
+    <h2><span class="em">🤍</span>はじめる前に（大事なルール）</h2>
+    <ul>
+      <li><b>対象者（親やパートナー）をかばわない。</b>かばうと、傷ついた過去のあなたをまた我慢させることになるから。</li>
+      <li><b>ただ出すだけでいい。</b>うまく書こうとしなくていい。誤字も順番も、きれいさもいらないの。</li>
+      <li>怖くなったら、いつでも閉じてOK。<b>あなたのペースが正解</b>だよ。</li>
+    </ul>
+  </section>
+
+  <!-- 対象者 -->
+  <section class="card no-print">
+    <h2><span class="em">🎯</span>今日は、誰への気持ちを出す？</h2>
+    <div class="target-row" id="targetChips">
+      <span class="chip" data-t="お母さん">お母さん</span>
+      <span class="chip" data-t="お父さん">お父さん</span>
+      <span class="chip" data-t="パートナー">パートナー</span>
+      <span class="chip" data-t="あの頃のわたし">あの頃のわたし</span>
+      <input class="target-name" id="targetName" placeholder="自由に入力（例：上司・元彼 など）">
+    </div>
+    <div class="kabau-note">👉 思い浮かべたその人を、今日だけは「かばわなくていい」よ。</div>
+  </section>
+
+  <!-- ワーク本体 -->
+  <section class="card">
+    <h2><span class="em">🖊</span>毒だしワーク</h2>
+    <div id="steps"></div>
+  </section>
+
+  <!-- 保存バー -->
+  <div class="save-bar no-print">
+    <button class="btn btn-primary" id="saveBtn">今日のワークを保存する 🌙</button>
+    <button class="btn btn-ghost" id="printBtn">🖨 印刷／PDF</button>
+    <span class="saved-msg" id="savedMsg"></span>
+  </div>
+
+  <!-- カレンダー -->
+  <section class="card no-print">
+    <h2><span class="em">🗓</span>毒だしカレンダー</h2>
+    <div class="cal-head">
+      <button id="calPrev">‹</button>
+      <span class="cal-title" id="calTitle"></span>
+      <button id="calNext">›</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+  </section>
+
+  <!-- 過去の記録 -->
+  <section class="card no-print">
+    <h2><span class="em">📖</span>これまでの記録</h2>
+    <div id="history"></div>
+    <div class="tools">
+      <button class="btn btn-ghost" id="exportBtn">⬇ 全部バックアップ（テキスト）</button>
+    </div>
+  </section>
+
+  <div class="privacy no-print">
+    🔒 書いたことは <b>このブラウザの中だけ</b> に保存されます。どこにも送信されません。<br>
+    （他の人に見られたくないときは、ブラウザの「シークレットウィンドウ」ではなく通常ウィンドウで使ってね。
+    端末を共有している場合はご注意を）
+  </div>
+
+  <footer>💖 毎日ちょっとずつ、本来のあなたに還っていこう 👑</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---- 設定：ワークの問いかけ（ここを書き換えれば質問を変えられます）----
+  var STEPS = [
+    { id:"dump", q:"いま、心にあるモヤモヤを、そのまま全部出す",
+      hint:"順番も、きれいさも、誤字も気にしないで。頭に浮かんだ言葉をそのまま。",
+      ph:"（例）なんかずっとモヤモヤする…うまく言えないけど…", big:true },
+    { id:"q1", q:"本当は、どう思った？",
+      hint:"建前じゃなくて、心の奥の本音。「本当は…」から書き出してみて。",
+      ph:"本当は…" },
+    { id:"q2", q:"本当はあの時、どうしてほしかった？　なんて声をかけてほしかった？",
+      hint:"理想でいい。「こう言ってほしかった」をそのまま。",
+      ph:"本当は、こう言ってほしかった…" },
+    { id:"q3", q:"我慢したこと、なかったかな？",
+      hint:"飲み込んだ言葉、押し殺した気持ち。小さなことでもOK。",
+      ph:"本当は我慢してた…" },
+    { id:"q4", q:"本当はあの時、どうしたかった？　言いたかったことはある？",
+      hint:"できなかった行動・言えなかったセリフを、今ここで。",
+      ph:"本当はこう言いたかった／こうしたかった…" },
+    { id:"q5", q:"理想の{target}だったら、あなたにどうしてくれると思う？",
+      hint:"完璧で優しい味方を想像して。その人ならなんて言ってくれる？",
+      ph:"理想のあの人なら、きっと…" },
+    { id:"q6", q:"もし自分だったら、あの時どうすると思う？",
+      hint:"あなたが大切な誰かに同じことがあったら、どう声をかける？",
+      ph:"わたしだったら…" },
+    { id:"hug", q:"最後に。過去のあなたへ、今のあなたから声をかけてあげて 🤍",
+      hint:"理想の親・パートナーになったつもりで。よく我慢したね、もう大丈夫だよ、と。",
+      ph:"あの頃のわたしへ。よく頑張ったね…", big:true }
+  ];
+
+  var HITOKOTO = [
+    ["本音は、悪いものじゃないの。ずっと我慢してきた、あなたの大事な一部なんだ。","🤍"],
+    ["きれいに言えなくていい。グチャグチャのまま出していいんだよ。","🌙"],
+    ["かばわなくていい日が、今日。傷ついたあなたを、いちばんに守ろう。","🛡"],
+    ["「本当はね」の続きに、本来のあなたが隠れてるの。","✨"],
+    ["感じきって、出しきると、ちゃんと軽くなる。出すのが先なんだ。","🍃"],
+    ["我慢に気づけたあなたは、もう変わりはじめてる。","🌱"],
+    ["怒っていい。悲しんでいい。その感情に、いい・悪いはないの。","🌊"],
+    ["過去のあなたが言えなかった言葉、今ここで全部言っていいよ。","🕊"],
+    ["吐き出した分だけ、受け取れる器が空くんだ。","🏺"],
+    ["完璧じゃなくていい。今日ひと言出せたら、それで百点。","💯"],
+    ["あなたの「なんか嫌」は、ちゃんとした心のサイン。従っていいの。","🧭"],
+    ["誰にも見せなくていい。ここはあなただけの、安全な場所。","🔒"],
+    ["泣きながらでもいい。涙も立派な毒だしだよ。","💧"],
+    ["昨日より、ほんの少し本音に近づけたら、それで前進。","🌗"],
+    ["あなたは、もう我慢しなくていい人になっていい。","🌟"]
+  ];
+
+  var KEY = "dokudashi_entries_v1";
+  var SETTINGS_KEY = "dokudashi_settings_v1";
+
+  // ---- ユーティリティ ----
+  function todayStr(d){ d=d||new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  function load(){ try{ return JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ return {}; } }
+  function save(o){ localStorage.setItem(KEY, JSON.stringify(o)); }
+  function loadSettings(){ try{ return JSON.parse(localStorage.getItem(SETTINGS_KEY))||{}; }catch(e){ return {}; } }
+  function saveSettings(o){ localStorage.setItem(SETTINGS_KEY, JSON.stringify(o)); }
+  function hasContent(entry){
+    if(!entry||!entry.answers) return false;
+    for(var k in entry.answers){ if(entry.answers[k] && entry.answers[k].trim()) return true; }
+    return false;
+  }
+
+  var TODAY = todayStr();
+  var entries = load();
+  var settings = loadSettings();
+  var currentTarget = ""; // 対象者ラベル
+
+  // ---- 日付ラベル ----
+  var wd = ["日","月","火","水","木","金","土"];
+  var now = new Date();
+  document.getElementById("todayLabel").textContent =
+    now.getFullYear()+"年"+(now.getMonth()+1)+"月"+now.getDate()+"日（"+wd[now.getDay()]+"）";
+
+  // ---- 今日のひとこと（日付で固定ローテーション）----
+  (function(){
+    var seed = (now.getFullYear()*372 + now.getMonth()*31 + now.getDate()) % HITOKOTO.length;
+    var h = HITOKOTO[seed];
+    document.getElementById("hitokoto").innerHTML =
+      h[1]+" "+h[0]+"<small>今日のひとこと</small>";
+  })();
+
+  // ---- 対象者チップ ----
+  var chips = document.querySelectorAll("#targetChips .chip");
+  var nameInput = document.getElementById("targetName");
+  function setTarget(label, fromInput){
+    currentTarget = label;
+    chips.forEach(function(c){ c.classList.toggle("on", c.dataset.t===label); });
+    if(!fromInput){ nameInput.value = (label && ![].some.call(chips,function(c){return c.dataset.t===label;})) ? label : (label?"":nameInput.value); }
+    settings.lastTarget = label; saveSettings(settings);
+    renderSteps(true); // 質問文の{target}差し替え（入力は維持）
+  }
+  chips.forEach(function(c){ c.addEventListener("click", function(){ nameInput.value=""; setTarget(c.dataset.t,false); }); });
+  nameInput.addEventListener("input", function(){
+    chips.forEach(function(c){ c.classList.remove("on"); });
+    currentTarget = nameInput.value.trim();
+    settings.lastTarget = currentTarget; saveSettings(settings);
+    renderSteps(true);
+  });
+
+  // ---- ステップ描画 ----
+  var stepsEl = document.getElementById("steps");
+  function targetWord(){ return currentTarget && currentTarget.length ? currentTarget : "あの人"; }
+
+  function renderSteps(keepValues){
+    var saved = {};
+    if(keepValues){
+      // 現在のtextarea値を退避
+      STEPS.forEach(function(s){ var el=document.getElementById("ta_"+s.id); if(el) saved[s.id]=el.value; });
+    }
+    var todayEntry = entries[TODAY];
+    stepsEl.innerHTML = "";
+    STEPS.forEach(function(s,i){
+      var div = document.createElement("div");
+      div.className = "step";
+      var qtext = s.q.replace("{target}", targetWord());
+      var badge = (s.id==="dump"||s.id==="hug") ? "" : '<span class="badge">Q'+i+'</span>';
+      div.innerHTML =
+        '<div class="q">'+badge+'<span>'+qtext+'</span></div>'+
+        '<div class="hint">'+s.hint+'</div>'+
+        '<textarea id="ta_'+s.id+'" class="'+(s.big?"big":"")+'" placeholder="'+s.ph+'"></textarea>';
+      stepsEl.appendChild(div);
+      var ta = div.querySelector("textarea");
+      var val = keepValues ? (saved[s.id]||"") : (todayEntry && todayEntry.answers && todayEntry.answers[s.id]) || "";
+      ta.value = val;
+      ta.addEventListener("input", scheduleAutosave);
+    });
+  }
+
+  // ---- 保存 ----
+  var savedMsg = document.getElementById("savedMsg");
+  var autosaveTimer = null;
+  function collect(){
+    var answers = {};
+    STEPS.forEach(function(s){ var el=document.getElementById("ta_"+s.id); if(el) answers[s.id]=el.value; });
+    return { date:TODAY, target:currentTarget, answers:answers, updated:new Date().toISOString() };
+  }
+  function doSave(silent){
+    var entry = collect();
+    if(hasContent(entry)){
+      entries[TODAY] = entry;
+    }else{
+      delete entries[TODAY];
+    }
+    save(entries);
+    renderStats(); renderCalendar(); renderHistory();
+    if(!silent){
+      savedMsg.textContent = "保存したよ。よく出せたね 🤍";
+      setTimeout(function(){ savedMsg.textContent=""; }, 3500);
+    }
+  }
+  function scheduleAutosave(){
+    savedMsg.textContent = "…";
+    clearTimeout(autosaveTimer);
+    autosaveTimer = setTimeout(function(){ doSave(true); savedMsg.textContent="自動保存ずみ ✓"; setTimeout(function(){savedMsg.textContent="";},2000); }, 900);
+  }
+  document.getElementById("saveBtn").addEventListener("click", function(){ doSave(false); });
+  document.getElementById("printBtn").addEventListener("click", function(){ window.print(); });
+
+  // ---- 統計 ----
+  function renderStats(){
+    var keys = Object.keys(entries).filter(function(k){ return hasContent(entries[k]); });
+    document.getElementById("statTotal").textContent = keys.length;
+    // 今月
+    var ym = TODAY.slice(0,7);
+    document.getElementById("statMonth").textContent = keys.filter(function(k){return k.slice(0,7)===ym;}).length;
+    // 連続（今日 or 昨日 から遡る）
+    var set = {}; keys.forEach(function(k){ set[k]=true; });
+    var streak=0; var d=new Date();
+    if(!set[todayStr(d)]){ d.setDate(d.getDate()-1); } // 今日未記入なら昨日から
+    while(set[todayStr(d)]){ streak++; d.setDate(d.getDate()-1); }
+    document.getElementById("statStreak").textContent = streak;
+  }
+
+  // ---- カレンダー ----
+  var calYear = now.getFullYear(), calMonth = now.getMonth();
+  function renderCalendar(){
+    var grid = document.getElementById("calGrid");
+    document.getElementById("calTitle").textContent = calYear+"年 "+(calMonth+1)+"月";
+    grid.innerHTML = "";
+    ["日","月","火","水","木","金","土"].forEach(function(d){
+      var c=document.createElement("div"); c.className="dow"; c.textContent=d; grid.appendChild(c);
+    });
+    var first = new Date(calYear, calMonth, 1).getDay();
+    var days = new Date(calYear, calMonth+1, 0).getDate();
+    for(var i=0;i<first;i++){ var e=document.createElement("div"); e.className="cal-cell empty"; grid.appendChild(e); }
+    for(var dnum=1; dnum<=days; dnum++){
+      var key = calYear+"-"+String(calMonth+1).padStart(2,"0")+"-"+String(dnum).padStart(2,"0");
+      var cell=document.createElement("div"); cell.className="cal-cell"; cell.textContent=dnum;
+      if(entries[key] && hasContent(entries[key])) cell.classList.add("has");
+      if(key===TODAY) cell.classList.add("today");
+      grid.appendChild(cell);
+    }
+  }
+  document.getElementById("calPrev").addEventListener("click", function(){ calMonth--; if(calMonth<0){calMonth=11;calYear--;} renderCalendar(); });
+  document.getElementById("calNext").addEventListener("click", function(){ calMonth++; if(calMonth>11){calMonth=0;calYear++;} renderCalendar(); });
+
+  // ---- 履歴 ----
+  function renderHistory(){
+    var box = document.getElementById("history");
+    var keys = Object.keys(entries).filter(function(k){return hasContent(entries[k]);}).sort().reverse();
+    if(!keys.length){ box.innerHTML = '<div class="empty-hist">まだ記録がないよ。今日がはじめの一歩 🌱</div>'; return; }
+    box.innerHTML = "";
+    keys.forEach(function(k){
+      var en = entries[k];
+      var preview = (en.answers && (en.answers.dump || en.answers.q1) || "").replace(/\n/g," ").slice(0,40);
+      var item = document.createElement("div"); item.className="hist-item";
+      item.innerHTML =
+        '<span class="d">'+k+'</span>'+
+        '<span class="p">'+(en.target?("【"+en.target+"】"):"")+preview+'</span>'+
+        '<span class="hist-actions">'+
+          '<button data-open="'+k+'">開く</button>'+
+          '<button class="del" data-del="'+k+'">削除</button>'+
+        '</span>';
+      box.appendChild(item);
+    });
+    box.querySelectorAll("[data-del]").forEach(function(b){
+      b.addEventListener("click", function(){
+        if(confirm(b.dataset.del+" の記録を削除する？（戻せません）")){
+          delete entries[b.dataset.del]; save(entries);
+          renderStats(); renderCalendar(); renderHistory();
+        }
+      });
+    });
+    box.querySelectorAll("[data-open]").forEach(function(b){
+      b.addEventListener("click", function(){ openEntry(b.dataset.open); });
+    });
+  }
+  function openEntry(key){
+    var en = entries[key]; if(!en) return;
+    var lines = [key+" の記録"];
+    if(en.target) lines.push("対象："+en.target);
+    lines.push("");
+    STEPS.forEach(function(s,i){
+      var a = en.answers && en.answers[s.id]; if(a && a.trim()){
+        lines.push("◆ "+s.q.replace("{target}", en.target||"あの人"));
+        lines.push(a); lines.push("");
+      }
+    });
+    alert(lines.join("\n"));
+  }
+
+  // ---- エクスポート ----
+  document.getElementById("exportBtn").addEventListener("click", function(){
+    var keys = Object.keys(entries).filter(function(k){return hasContent(entries[k]);}).sort();
+    if(!keys.length){ alert("まだ記録がないよ。"); return; }
+    var out = ["毒だしダッシュボード バックアップ", "書き出し日: "+TODAY, "============================", ""];
+    keys.forEach(function(k){
+      var en=entries[k];
+      out.push("■ "+k+(en.target?("（"+en.target+"）"):""));
+      STEPS.forEach(function(s){
+        var a=en.answers&&en.answers[s.id]; if(a&&a.trim()){
+          out.push("・"+s.q.replace("{target}", en.target||"あの人"));
+          out.push("  "+a.replace(/\n/g,"\n  "));
+        }
+      });
+      out.push("");
+    });
+    var blob = new Blob([out.join("\n")], {type:"text/plain;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "毒だし_backup_"+TODAY+".txt";
+    a.click();
+  });
+
+  // ---- 初期化 ----
+  renderSteps(false);
+  // 前回の対象者を復元
+  if(settings.lastTarget){
+    var match=false; chips.forEach(function(c){ if(c.dataset.t===settings.lastTarget) match=true; });
+    if(match){ setTarget(settings.lastTarget,false); }
+    else { nameInput.value=settings.lastTarget; currentTarget=settings.lastTarget; renderSteps(true); }
+  }
+  // 今日の対象者が保存済みなら優先
+  if(entries[TODAY] && entries[TODAY].target){
+    var t=entries[TODAY].target, m=false; chips.forEach(function(c){if(c.dataset.t===t)m=true;});
+    if(m){ setTarget(t,false);} else { nameInput.value=t; currentTarget=t; chips.forEach(function(c){c.classList.remove("on");}); renderSteps(true);}
+  }
+  renderStats(); renderCalendar(); renderHistory();
+})();
+</script>
+</body>
+</html>
